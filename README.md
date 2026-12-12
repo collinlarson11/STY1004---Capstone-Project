@@ -97,6 +97,27 @@ dotnet run --project IoTPlatform.Web
 
 The dashboard listens on `http://localhost:5168` and `https://localhost:7241`. The signal-parameter pages are under the Signal Parameters controller.
 
+## Run with Docker
+
+Requires Docker Desktop. From the repository root:
+
+    docker compose up --build
+
+| Service | URL |
+|---|---|
+| API (Swagger) | http://localhost:8080/swagger |
+| Dashboard | http://localhost:8081 |
+
+The API stores `telemetry.db` on the `telemetry-data` volume, so saved locations, devices, and rules survive a restart. Only the API container opens the database.
+
+Stop the platform with `Ctrl+C`, then:
+
+    docker compose down
+
+To start over with an empty database, remove the volume too:
+
+    docker compose down -v
+
 ## Team roles
 
 Each person commits under their own GitHub account and should be able to explain the code in their commits.
