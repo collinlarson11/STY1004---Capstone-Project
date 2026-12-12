@@ -1,7 +1,19 @@
+// Added for registering SignalRulesApiClient with DI
+using IoTPlatform.Web.Services;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+
+// Added: read the IoTPlatform.Api base URL from appsettings.json. 
+var apiBaseUrl = builder.Configuration["ApiSettings:BaseUrl"] ?? "http://localhost:5279";
+
+// Added: Register SignalRulesApiClient as a typed HttpClient targeting the API base URL.
+builder.Services.AddHttpClient<SignalRulesApiClient>(client =>
+{
+    client.BaseAddress = new Uri(apiBaseUrl);
+});
 
 var app = builder.Build();
 
