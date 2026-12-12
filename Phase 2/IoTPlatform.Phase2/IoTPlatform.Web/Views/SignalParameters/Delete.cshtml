@@ -6,6 +6,11 @@
 
 <h1>Delete Signal Parameters</h1>
 
+@if (ViewData["StatusMessage"] is string statusMessage)
+{
+    <div class="alert alert-warning">@statusMessage</div>
+}
+
 <dl class="row">
     <dt class="col-sm-4">Intersection serial number</dt>
     <dd class="col-sm-8">@Model.LocationSerial</dd>
@@ -32,6 +37,11 @@
     <dd class="col-sm-8">@(Model.IsEnabled ? "Enabled" : "Disabled")</dd>
 </dl>
 
-<p>Are you sure you want to delete the signal parameters?</p>
-<button type="button" class="btn btn-danger" disabled>Delete</button>
-<a asp-action="Index" class="btn btn-link">Cancel</a>
+<form asp-action="Delete" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="LocationSerial" />
+    <input type="hidden" asp-for="Approach" />
+    <p>Are you sure you want to delete the signal parameters?</p>
+    <button type="submit" class="btn btn-danger">Delete</button>
+    <a asp-action="Index" class="btn btn-link">Cancel</a>
+</form>
