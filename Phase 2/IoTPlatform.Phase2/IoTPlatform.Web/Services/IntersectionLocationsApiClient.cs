@@ -52,6 +52,29 @@ public class IntersectionLocationsApiClient
         return (false, message);
     }
 
+    // GET /api/locations -> list of mapped ViewModels.
+    public async Task<IReadOnlyList<IntersectionLocationViewModel>> GetAllLocationsAsync()
+    {
+        var response = await _apiClient.GetAsync("api/locations");
+        response.EnsureSuccessStatusCode();
+
+        var payload = await response.Content
+            .ReadFromJsonAsync<List<IntersectionResponse>>(SerializerOptions);
+
+        if (payload is null || payload.Count == 0)
+        {
+            return Array.Empty<IntersectionLocationViewModel>();
+        }
+
+        return payload.Select(item => new IntersectionLocationViewModel
+        {
+            LocationSerial = item.LocationSerial,
+            Name = item.Name,
+            Latitude = item.Latitude,
+            Longitude = item.Longitude
+        }).ToList();
+    }
+
     // GET /api/locations/{id} -> mapped ViewModel or null on 404.
     public async Task<IntersectionLocationViewModel?> GetLocationAsync(string locationSerial)
     {

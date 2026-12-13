@@ -53,6 +53,31 @@ public class IntersectionDevicesApiClient
         return (false, message);
     }
 
+    // GET /api/devices -> list of mapped ViewModels.
+    public async Task<IReadOnlyList<IntersectionDeviceViewModel>> GetAllDevicesAsync()
+    {
+        var response = await _apiClient.GetAsync("api/devices");
+        response.EnsureSuccessStatusCode();
+
+        var payload = await response.Content
+            .ReadFromJsonAsync<List<DeviceResponse>>(SerializerOptions);
+
+        if (payload is null || payload.Count == 0)
+        {
+            return Array.Empty<IntersectionDeviceViewModel>();
+        }
+
+        return payload.Select(item => new IntersectionDeviceViewModel
+        {
+            DeviceSerial = item.DeviceSerial,
+            LocationSerial = item.LocationSerial,
+            Name = item.Name,
+            FacingDirection = item.FacingDirection,
+            FirmwareVersion = item.FirmwareVersion,
+            Status = item.Status
+        }).ToList();
+    }
+
     // GET /api/devices/{id} -> mapped ViewModel or null on 404.
     public async Task<IntersectionDeviceViewModel?> GetDeviceAsync(string deviceSerial)
     {

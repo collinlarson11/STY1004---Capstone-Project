@@ -13,9 +13,21 @@ namespace IoTPlatform.Web.Controllers
             _locationsClient = locationsClient;
         }
 
-        public IActionResult Index()
+        [HttpGet]
+        public async Task<IActionResult> Index()
         {
-            return View(GetSampleLocations());
+            try
+            {
+                var locations = await _locationsClient.GetAllLocationsAsync();
+                return View(locations.ToList());
+            }
+            catch (HttpRequestException ex)
+            {
+                ModelState.AddModelError(
+                    string.Empty,
+                    $"Could not load intersection locations from the API: {ex.Message}");
+                return View("Error");
+            }
         }
 
         [HttpGet]
@@ -85,20 +97,6 @@ namespace IoTPlatform.Web.Controllers
                     $"Could not load intersection location from the API: {ex.Message}");
                 return View("Error");
             }
-        }
-
-        private static List<IntersectionLocationViewModel> GetSampleLocations()
-        {
-            return new List<IntersectionLocationViewModel>
-            {
-                new IntersectionLocationViewModel
-                {
-                    LocationSerial = "INT-001",
-                    Name = "Sample Intersection",
-                    Latitude = 0,
-                    Longitude = 0
-                }
-            };
         }
     }
 }

@@ -54,9 +54,21 @@ namespace IoTPlatform.Web.Controllers
             return View(device);
         }
 
-        public IActionResult Index()
+        [HttpGet]
+        public async Task<IActionResult> Index()
         {
-            return View(GetSampleDevices());
+            try
+            {
+                var devices = await _devicesClient.GetAllDevicesAsync();
+                return View(devices.ToList());
+            }
+            catch (HttpRequestException ex)
+            {
+                ModelState.AddModelError(
+                    string.Empty,
+                    $"Could not load intersection devices from the API: {ex.Message}");
+                return View("Error");
+            }
         }
 
         [HttpGet]
@@ -85,22 +97,6 @@ namespace IoTPlatform.Web.Controllers
                     $"Could not load intersection device from the API: {ex.Message}");
                 return View("Error");
             }
-        }
-
-        private static List<IntersectionDeviceViewModel> GetSampleDevices()
-        {
-            return new List<IntersectionDeviceViewModel>
-            {
-                new IntersectionDeviceViewModel
-                {
-                    DeviceSerial = "CAM-001",
-                    LocationSerial = "INT-001",
-                    Name = "Sample Camera",
-                    FacingDirection = "North",
-                    FirmwareVersion = "1.0",
-                    Status = "Commissioned"
-                }
-            };
         }
     }
 }
